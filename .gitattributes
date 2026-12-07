@@ -1,0 +1,6 @@
+# The build verifies the upstream Fontshare license against its exact SHA-256.
+/licenses/Satoshi-FFL.txt -text
+
+*.ico binary
+*.png binary
+*.ttf binary
