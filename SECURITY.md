@@ -1,0 +1,20 @@
+# Security
+
+Kesila Codex Monitor runs as the signed-in Windows user and keeps its state in that account. Kesila Studio maintains the monitor independently of OpenAI. Codex Desktop or the Codex CLI remains responsible for Codex authentication and account access.
+
+## Trust boundaries
+
+- **Codex companion.** The monitor starts a discovered executable directly with the fixed argument `app-server`. It uses the companion for initialization, quota reads, and quota-change notifications. It redirects and discards stderr and records only its own event codes. Automatic discovery can use user-configured paths, the Windows package registry, or PATH. An executable selected in Settings or supplied through `CODEX_MONITOR_CLI` runs with the current user’s access. Select a trusted Codex installation and keep those paths under your control.
+- **Updater.** A production build requires configured HTTPS endpoints and a trusted RSA public key. Detached signatures cover the exact manifest bytes. The manifest identifies a strictly newer release in the configured channel and binds the expected installer name, direct download URL, length, and SHA-256 digest. The client refuses redirects and untrusted, malformed or inconsistent metadata. It verifies the staged file again before an explicit install action. Local builds without trust configuration use manual downloads. See the [distribution and signing procedure](DISTRIBUTION.md).
+- **Installer.** Setup uses a session-scoped current-user maintenance channel to request graceful shutdown, then checks the singleton before replacing files. A same-user process is within this boundary. Setup blocks unsupported newer history schemas. It retains a pre-upgrade copy of preferences and the SQLite files for rollback. Backup files have the protection of the Windows user folder. They are retained across upgrades and default uninstall. See the [data retention policy](PRIVACY.md).
+- **Local state.** Settings use current-user registry values. SQLite migration runs within a transaction. Data files, logs, and backups stay within the user profile by default. The app relies on Windows account permissions and any device encryption configured by the user.
+
+NuGet restore uses locked dependency versions. Release artifacts include a software bill of materials (SBOM) and applicable notices. A comparison of the v0.7.0 SBOM and the v0.8.0 restore confirmed matching IDs and versions for all 19 resolved NuGet libraries. The app also ships a self-contained .NET runtime and the Satoshi Variable font. Windows components such as Explorer, system SQLite, and the separately installed Codex companion have their own servicing and advisory channels.
+
+The v0.8.0 online advisory check returned no warnings for direct or transitive NuGet dependencies. Repeat the check with `dotnet restore src/Kesila.Monitor --locked-mode --no-http-cache -p:NuGetAudit=true -p:NuGetAuditMode=all`. This check reflects the advisories available from the NuGet source at the time of the request. Microsoft listed .NET 10.0.15 and Windows App SDK 2.7.0 as the current servicing releases at the time of review. [.NET 10 servicing releases](https://dotnet.microsoft.com/en-us/download/dotnet/10.0) · [Windows App SDK servicing policy](https://learn.microsoft.com/en-us/windows/apps/windows-app-sdk/release-channels)
+
+## Report a vulnerability
+
+The [v0.9.0 source security review](SECURITY_AUDIT.md) records the scope, changes and residual risks. It is an internal engineering review.
+
+Contact Kesila Studio privately using the contact channel through which you obtained the build. If a repository with private vulnerability reporting becomes available, use its Security tab. Include the affected version, Windows build, expected and observed behavior, and a minimal description using fictional data. A redacted diagnostic export can help reproduce the issue. Keep credentials, account identifiers, quota history and conversation data out of the report. Coordinate a disclosure timeline with the maintainer before publishing technical details.

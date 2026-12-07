@@ -50,4 +50,3 @@ dotnet run --project tests/ProtocolChecks -- --live
 ```
 
 The live check uses your existing Codex sign-in. [User guide](USER_GUIDE.md) · [Compatibility](COMPATIBILITY.md) · [Distribution](DISTRIBUTION.md) · [Release notes](RELEASE_NOTES.md) · [Security](SECURITY.md) · [Privacy](PRIVACY.md)
-

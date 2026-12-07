@@ -1,0 +1,75 @@
+name: Windows build and draft release
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+    inputs:
+      create_draft:
+        description: Create an unpublished draft after release review
+        type: boolean
+        default: false
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: windows-2025
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@08c6903cd8c0fde910a37f88322edcfb5dd907a8 # v5.0.0
+        with:
+          persist-credentials: false
+      - name: Check tracked source for privacy and secret indicators
+        shell: pwsh
+        run: ./build/Test-RepositoryPrivacy.ps1
+      - uses: actions/setup-dotnet@d4c94342e560b34958eacfc5d055d21461ed1c5d # v5.0.0
+        with:
+          global-json-file: global.json
+      - name: Test and package Windows x64
+        shell: pwsh
+        run: |
+          $compiler = & ./build/Get-InnoSetup.ps1 -Destination (Join-Path $env:RUNNER_TEMP 'kesila-inno')
+          $build = @{ CompilerPath = $compiler; OutputDirectory = 'artifacts' }
+          if ($env:GITHUB_REF_TYPE -eq 'tag' -and $env:GITHUB_REF_NAME.StartsWith('v')) {
+            $build.Version = $env:GITHUB_REF_NAME.Substring(1)
+          }
+          & ./build/Build-Release.ps1 @build
+          & ./installer/Test-MaintenancePipe.ps1 -CompilerPath $compiler -WorkDirectory (Join-Path $env:RUNNER_TEMP 'kesila-pipe-fixtures')
+          & ./installer/Test-Lifecycle.ps1 -CompilerPath $compiler -WorkDirectory (Join-Path $env:RUNNER_TEMP 'kesila-lifecycle-fixtures')
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        if: github.event_name == 'workflow_dispatch'
+        with:
+          name: kesila-windows-x64
+          if-no-files-found: error
+          path: |
+            artifacts/Kesila-*-win-x64.zip
+            artifacts/Kesila-*-win-x64-Setup.exe
+            artifacts/Kesila-*-win-x64.sha256
+            artifacts/Kesila-*-win-x64.sbom.json
+
+  draft:
+    needs: build
+    if: github.event_name == 'workflow_dispatch' && inputs.create_draft && startsWith(github.ref, 'refs/tags/v')
+    runs-on: windows-2025
+    environment: release-drafts
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4.3.0
+        with:
+          name: kesila-windows-x64
+          path: release-assets
+      - name: Prepare an unpublished GitHub draft
+        shell: pwsh
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          $tag = $env:GITHUB_REF_NAME
+          if ($tag -notmatch '^v[0-9]+\.[0-9]+\.[0-9]+(?:-[0-9A-Za-z.-]+)?$') { throw 'Invalid release tag.' }
+          $files = @(Get-ChildItem -LiteralPath release-assets -File | Select-Object -ExpandProperty FullName)
+          if ($files.Count -ne 4 -or @($files | Where-Object { $_ -notlike "*-$tag-win-x64*" }).Count) { throw 'Release asset versions differ from the tag.' }
+          $flags = @('--verify-tag', '--draft')
+          if ($tag.Contains('-')) { $flags += '--prerelease' }
+          gh release create $tag @files --repo $env:GITHUB_REPOSITORY @flags --title "Kesila Codex Monitor $tag" --notes 'Review validation and signing before publication.'
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }

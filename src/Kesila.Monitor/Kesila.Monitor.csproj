@@ -1,0 +1,48 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <OutputType>WinExe</OutputType>
+    <AssemblyName>KesilaCodexMonitor</AssemblyName>
+    <RootNamespace>Kesila.Monitor</RootNamespace>
+    <Version>0.9.0</Version>
+    <AssemblyTitle>Kesila Codex Monitor</AssemblyTitle>
+    <Product>Kesila Codex Monitor</Product>
+    <Company>Kesila Studio</Company>
+    <ApplicationIcon>Assets\Branding\Kesila.ico</ApplicationIcon>
+    <DefineConstants>$(DefineConstants);DISABLE_XAML_GENERATED_MAIN</DefineConstants>
+    <TargetFramework>net10.0-windows10.0.26100.0</TargetFramework>
+    <TargetPlatformMinVersion>10.0.26100.0</TargetPlatformMinVersion>
+    <RuntimeIdentifier Condition="'$(RuntimeIdentifier)' == ''">win-x64</RuntimeIdentifier>
+    <PlatformTarget Condition="'$(RuntimeIdentifier)' == 'win-x64'">x64</PlatformTarget>
+    <PlatformTarget Condition="'$(RuntimeIdentifier)' == 'win-arm64'">ARM64</PlatformTarget>
+    <UseWinUI>true</UseWinUI>
+    <WindowsPackageType>None</WindowsPackageType>
+    <EnableMsixTooling>true</EnableMsixTooling>
+    <WindowsAppSDKSelfContained>true</WindowsAppSDKSelfContained>
+    <WindowsAppSdkDeploymentManagerInitialize>false</WindowsAppSdkDeploymentManagerInitialize>
+    <SelfContained>true</SelfContained>
+    <ApplicationManifest>app.manifest</ApplicationManifest>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+  </PropertyGroup>
+  <ItemGroup>
+    <ProjectReference Include="../Kesila.Codex/Kesila.Codex.csproj" />
+    <ProjectReference Include="../Kesila.Updates/Kesila.Updates.csproj" />
+    <AssemblyMetadata Include="KesilaUpdates.StableManifest" Value="$(KesilaStableManifest)" />
+    <AssemblyMetadata Include="KesilaUpdates.StableSignature" Value="$(KesilaStableSignature)" />
+    <AssemblyMetadata Include="KesilaUpdates.BetaManifest" Value="$(KesilaBetaManifest)" />
+    <AssemblyMetadata Include="KesilaUpdates.BetaSignature" Value="$(KesilaBetaSignature)" />
+    <AssemblyMetadata Include="KesilaUpdates.ManualDownload" Value="$(KesilaManualDownload)" />
+    <AssemblyMetadata Include="KesilaUpdates.PublicKey" Value="$(KesilaReleasePublicKey)" />
+    <None Include="../../licenses/Deskband11Lib.txt" Link="licenses/Deskband11Lib.txt" CopyToPublishDirectory="PreserveNewest" />
+    <None Include="../../licenses/WinUIEx.txt" Link="licenses/WinUIEx.txt" CopyToPublishDirectory="PreserveNewest" />
+    <None Remove="Assets\Fonts\Satoshi-Variable.ttf" />
+    <Content Include="Assets\Fonts\Satoshi-Variable.ttf" Condition="Exists('Assets\Fonts\Satoshi-Variable.ttf')" CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest" />
+    <None Remove="Assets\Branding\Kesila.ico;Assets\Branding\KesilaTray.ico;Assets\Branding\Kesila.png" />
+    <Content Include="Assets\Branding\Kesila.ico;Assets\Branding\KesilaTray.ico;Assets\Branding\Kesila.png" CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest" />
+    <None Include="../../licenses/Satoshi-FFL.txt" Link="licenses/Satoshi-FFL.txt" Condition="Exists('../../licenses/Satoshi-FFL.txt')" CopyToPublishDirectory="PreserveNewest" />
+    <PackageReference Include="Deskband11Lib.WinUI" Version="1.6.1" />
+    <PackageReference Include="WinUIEx" Version="2.9.1" />
+    <PackageReference Include="Microsoft.WindowsAppSDK" Version="2.7.0" />
+  </ItemGroup>
+</Project>
+

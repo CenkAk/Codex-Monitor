@@ -1,0 +1,18 @@
+name: Windows compatibility report
+description: Report a verified Windows configuration
+title: "[Compatibility] "
+body:
+  - type: input
+    id: environment
+    attributes:
+      label: Monitor version, Windows build and display setup
+      description: Include scaling, language, and portable or installed build.
+    validations:
+      required: true
+  - type: textarea
+    id: scenario
+    attributes:
+      label: Scenario and result
+      description: State which actions you actually tried and whether the result repeated. Use demo data for examples.
+    validations:
+      required: true

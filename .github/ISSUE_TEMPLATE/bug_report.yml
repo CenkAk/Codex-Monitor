@@ -1,0 +1,26 @@
+name: Bug report
+description: Report an application or installation problem using demo data
+title: "[Bug] "
+body:
+  - type: markdown
+    attributes:
+      value: "Keep private diagnostics, real quota data, account information and credentials out of this report. Report security issues privately using SECURITY.md."
+  - type: input
+    id: versions
+    attributes:
+      label: Monitor version and Windows build
+      description: Include whether you used Setup or the portable ZIP.
+    validations:
+      required: true
+  - type: textarea
+    id: observed
+    attributes:
+      label: Steps, expected result and observed result
+      description: Include display count, scaling or UI language when relevant.
+    validations:
+      required: true
+  - type: textarea
+    id: evidence
+    attributes:
+      label: Optional demo-only screenshot or notes
+      description: Crop unrelated content and check for private paths or account details.
