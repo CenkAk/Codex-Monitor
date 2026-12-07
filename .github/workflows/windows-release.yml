@@ -50,7 +50,7 @@ jobs:
             Tee-Object -FilePath artifacts/installer-results.txt -Append
           $notices = Get-ChildItem "artifacts/Kesila-Codex-Monitor-v$version-win-x64/licenses" -File
           $notices | Select-Object -ExpandProperty Name | Set-Content artifacts/third-party-notice-index.txt
-      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         if: github.event_name == 'workflow_dispatch' && inputs.create_draft && startsWith(github.ref, 'refs/tags/v')
         with:
           name: kesila-windows-x64
@@ -61,7 +61,7 @@ jobs:
             artifacts/Kesila-*-win-x64-Setup.exe
             artifacts/Kesila-*-win-x64.sha256
             artifacts/Kesila-*-win-x64.sbom.json
-      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         if: success() || failure()
         with:
           name: windows-validation
