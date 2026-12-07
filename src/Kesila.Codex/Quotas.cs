@@ -28,7 +28,7 @@ public sealed record Quotas(Limit? FiveHours, Limit? Week)
         observed = QuotaCoverage.None;
         needsRead = false;
         var id = bucket.Field("limitId");
-        if (id.ValueKind == JsonValueKind.String && id.GetString() != "codex") return this;
+        if (id.ValueKind == JsonValueKind.String && !id.HasStringValue("codex")) return this;
 
         var fiveHours = FiveHours;
         var week = Week;
@@ -64,4 +64,12 @@ internal static class JsonFields
 {
     public static JsonElement Field(this JsonElement value, string name) =>
         value.ValueKind == JsonValueKind.Object && value.TryGetProperty(name, out var field) ? field : default;
+
+    // JsonDocument validates an escaped string's Unicode when the string is accessed.
+    public static bool HasStringValue(this JsonElement value, string expected)
+    {
+        if (value.ValueKind != JsonValueKind.String) return false;
+        try { return value.ValueEquals(expected); }
+        catch (InvalidOperationException) { return false; }
+    }
 }

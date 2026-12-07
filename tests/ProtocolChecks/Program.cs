@@ -32,6 +32,8 @@ Check(update.FiveHours?.Remaining == 80 && update.FiveHours.Reset == first.FiveH
     "Sparse notification preserves other windows and reset");
 Check(update.Merge(Json("""{"limitId":"other","primary":{"windowDurationMins":300,"usedPercent":1}}""")) == update,
     "Unrelated bucket update");
+Check(update.Merge(Json("""{"limitId":"\uDEAD","primary":{"windowDurationMins":300,"usedPercent":1}}""")) == update,
+    "A malformed quota bucket identifier does not replace a valid state");
 Check(Quotas.Read(Json("""{"rateLimits":{"primary":{"windowDurationMins":300,"usedPercent":101},"secondary":{"windowDurationMins":60,"usedPercent":5}}}""")) == Quotas.Empty, "Invalid or unsupported window");
 Check(Quotas.Read(Json("""{"rateLimits":{"primary":{"windowDurationMins":300,"usedPercent":0,"resetsAt":9999999999999}}}"""))
     .FiveHours is { Remaining: 100, Reset: null }, "Out-of-range reset");
@@ -130,7 +132,9 @@ static async Task FakeServerAsync()
 
     var initialize = await Request("initialize");
     var client = initialize.GetProperty("params").GetProperty("clientInfo");
-    Check(client.GetProperty("name").GetString() == "kesila_codex_monitor" && client.GetProperty("version").GetString() == "0.9.0",
+    var fixtureVersion = typeof(Program).Assembly.GetCustomAttributes(typeof(System.Reflection.AssemblyInformationalVersionAttribute), false)
+        .Cast<System.Reflection.AssemblyInformationalVersionAttribute>().Single().InformationalVersion.Split('+')[0];
+    Check(client.GetProperty("name").GetString() == "kesila_codex_monitor" && client.GetProperty("version").GetString() == fixtureVersion,
         "Monitor client identity and version");
     var fixture = Environment.GetEnvironmentVariable("KESILA_PROTOCOL_FIXTURE_MODE");
     if (fixture == "handshake-rejected")
@@ -149,6 +153,7 @@ static async Task FakeServerAsync()
     }
     var id = initialize.GetProperty("id").GetInt32();
     Console.WriteLine("not-json");
+    Console.WriteLine("""{"\uDEAD":null}""");
     Console.WriteLine(JsonSerializer.Serialize(new { id, result = new { }, error = new { } }));
     Console.WriteLine($$"""{"id":{{id}},"id":{{id}},"error":{ } }""");
     Console.WriteLine(JsonSerializer.Serialize(new { id = initialize.GetProperty("id"), result = new { } }));
@@ -164,6 +169,8 @@ static async Task FakeServerAsync()
         "secondary":{"windowDurationMins":10080,"usedPercent":60,"resetsAt":1800000000}}}
         """);
     Console.WriteLine(JsonSerializer.Serialize(new { id = read.GetProperty("id"), result }));
+    Console.WriteLine("""{"method":"\uDEAD"}""");
+    Console.WriteLine("""{"method":"account/rateLimits/updated","params":{"rateLimits":{"limitId":"\uDEAD","primary":{"windowDurationMins":300,"usedPercent":1}}}}""");
     Console.WriteLine("""{"method":"account/rateLimits/updated","params":{"rateLimits":{"limitId":"codex","primary":{"windowDurationMins":300,"usedPercent":39}}}}""");
     var refresh = await Request("account/rateLimits/read");
     var updated = Json("""

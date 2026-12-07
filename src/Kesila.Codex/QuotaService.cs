@@ -1,5 +1,6 @@
 using System.ComponentModel;
 using System.Diagnostics;
+using System.Reflection;
 using System.Text;
 using System.Text.Json;
 using System.Threading.Channels;
@@ -25,6 +26,8 @@ public sealed class QuotaService(Action<QuotaState> publish, Action<string> log,
     private static readonly TimeSpan RequestTimeout = TimeSpan.FromSeconds(15);
     private static readonly TimeSpan ChildExitTimeout = TimeSpan.FromSeconds(2);
     private static readonly TimeSpan DefaultReconcileInterval = TimeSpan.FromMinutes(2);
+    private static readonly string ClientVersion = Assembly.GetEntryAssembly()
+        ?.GetCustomAttribute<AssemblyInformationalVersionAttribute>()?.InformationalVersion.Split('+')[0] ?? "unknown";
     private readonly Channel<bool> _refresh = Channel.CreateBounded<bool>(1);
     private QuotaState _state = new(Quotas.Empty, ConnectionStatus.Connecting, null);
 
@@ -166,18 +169,17 @@ public sealed class QuotaService(Action<QuotaState> publish, Action<string> log,
                 using var document = JsonDocument.Parse(line, new JsonDocumentOptions { MaxDepth = 32 });
                 return HasUniqueEnvelope(document.RootElement) ? document.RootElement.Clone() : default;
             }
-            catch (JsonException) { return default; }
+            // Reading an escaped property name may fail after the JSON document was parsed.
+            catch (Exception error) when (error is JsonException or InvalidOperationException) { return default; }
         }
 
         void Notification(JsonElement message)
         {
             var method = message.Field("method");
             if (message.Field("id").ValueKind != JsonValueKind.Undefined ||
-                method.ValueKind != JsonValueKind.String || method.GetString() != "account/rateLimits/updated") return;
+                !method.HasStringValue("account/rateLimits/updated")) return;
             var bucket = message.Field("params").Field("rateLimits");
             if (!hasBaseline || bucket.ValueKind != JsonValueKind.Object) return;
-            var id = bucket.Field("limitId");
-            if (id.ValueKind == JsonValueKind.String && id.GetString() != "codex") return;
 
             var merged = _state.Quotas.Merge(bucket, out var observed, out var needsRead);
             if (observed != QuotaCoverage.None)
@@ -235,7 +237,7 @@ public sealed class QuotaService(Action<QuotaState> publish, Action<string> log,
 
         await RequestAsync("initialize", new
         {
-            clientInfo = new { name = "kesila_codex_monitor", title = "Kesila Codex Monitor", version = "0.9.0" }
+            clientInfo = new { name = "kesila_codex_monitor", title = "Kesila Codex Monitor", version = ClientVersion }
         }).ConfigureAwait(false);
         await SendAsync(new { method = "initialized" }).ConfigureAwait(false);
         await ReadSnapshotAsync().ConfigureAwait(false);
