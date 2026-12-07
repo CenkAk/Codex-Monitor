@@ -4,7 +4,7 @@ Kesila Codex Monitor is a Windows 11 x64 application. The release candidate keep
 
 ## Local checks
 
-Use PowerShell 7 and the SDK in `global.json`. Build using the pinned Inno Setup compiler. These commands work without a configured Git remote.
+Use PowerShell 7 and the SDK in `global.json`. Build using the pinned Inno Setup compiler. These commands work without a configured Git remote. Run the privacy scan on a clean checkout before building. The scan rejects generated and private files it finds in the checkout. If your working copy already contains local artifacts, pass a reviewed list of repository-relative publication paths to `./build/Test-RepositoryPrivacy.ps1 -CandidatePath $candidatePaths`.
 
 ```powershell
 ./build/Test-RepositoryPrivacy.ps1

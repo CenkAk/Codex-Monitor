@@ -3,7 +3,8 @@
     <OutputType>WinExe</OutputType>
     <AssemblyName>KesilaCodexMonitor</AssemblyName>
     <RootNamespace>Kesila.Monitor</RootNamespace>
-    <Version>0.9.0</Version>
+    <Version>1.0.0-rc.1</Version>
+    <IncludeSourceRevisionInInformationalVersion>false</IncludeSourceRevisionInInformationalVersion>
     <AssemblyTitle>Kesila Codex Monitor</AssemblyTitle>
     <Product>Kesila Codex Monitor</Product>
     <Company>Kesila Studio</Company>

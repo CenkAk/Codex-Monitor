@@ -1,0 +1,17 @@
+version: 2
+updates:
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: monthly
+  - package-ecosystem: nuget
+    directories:
+      - /src/Kesila.Monitor
+      - /src/Kesila.Codex
+      - /src/Kesila.Updates
+      - /tests/HistoryChecks
+      - /tests/ProtocolChecks
+      - /tests/SettingsChecks
+      - /tests/UpdateChecks
+    schedule:
+      interval: monthly

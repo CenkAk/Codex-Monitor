@@ -19,6 +19,7 @@ SetupIconFile={#PublishDirectory}\Assets\Branding\Kesila.ico
 VersionInfoCompany=Kesila Studio
 VersionInfoProductName=Kesila Codex Monitor
 VersionInfoVersion={#WindowsVersion}
+VersionInfoProductTextVersion={#AppVersion}
 DefaultDirName={localappdata}\Programs\Kesila Codex Monitor
 DisableDirPage=yes
 DisableProgramGroupPage=yes

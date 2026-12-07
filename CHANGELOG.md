@@ -1,5 +1,14 @@
 # Changelog
 
+## v1.0.0-rc.1
+
+- Preserved the byte-exact Fontshare license during Windows checkout and added release verification for Satoshi and Setup metadata.
+- Hardened Codex App Server parsing against malformed escaped Unicode. The companion handshake now reports the running application version.
+- Strengthened Windows CI with locked NuGet advisory checks, build and installer evidence artifacts, and a tag check against the committed project version. Draft creation requires a manually dispatched tagged run.
+- Updated the repository's product information, issue and pull request forms, dependency notices, and production release checklist.
+
+The candidate uses manual updates. Public distribution awaits font packaging clearance, trusted signing and direct feed validation. [Release checklist](RELEASE_CHECKLIST.md) · [Windows compatibility](COMPATIBILITY.md)
+
 ## v0.9.0 release candidate
 
 - Froze product scope and kept Codex as the sole live provider.

@@ -48,6 +48,8 @@ An explicit executable chosen in Settings takes first priority, followed by `COD
 
 The monitor launches a local `codex app-server` and delegates authentication to Codex. A newline-delimited JSON-RPC session sends `initialize`, `initialized`, and `account/rateLimits/read` and listens for `account/rateLimits/updated`. The client applies valid sparse updates and reconciles every two minutes by default, with a live-adjustable interval of 60–180 seconds. It uses the `codex` rate-limit bucket and matches windows by their 300- and 10,080-minute durations. Disconnection retains the latest values with a stale state. Missing windows display a dash. Countdown math uses the timestamps from Codex and runs once per second while the flyout is visible.
 
+The handshake identifies the running executable version. The reader bounds frame size and JSON depth. Invalid text in protocol routing fields is ignored so a later valid frame can update quotas without forcing a reconnect.
+
 The App Server may deliver notifications only for changes seen by its own session. A separate Codex Desktop session's activity can appear on the next reconciliation. The monitor discards child stderr and never logs JSON-RPC bodies, file paths, quotas, or credentials.
 
 ## Claude Code feasibility

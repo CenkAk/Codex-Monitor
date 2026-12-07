@@ -6,11 +6,18 @@ param(
     [string]$OutputDirectory,
     [string]$CompilerPath,
     [ValidatePattern('^(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)(-[0-9A-Za-z-]+(\.[0-9A-Za-z-]+)*)?$')]
-    [string]$AppVersion = '0.9.0'
+    [string]$AppVersion
 )
 
 $ErrorActionPreference = 'Stop'
 
+$payload = (Resolve-Path -LiteralPath $PublishDirectory).ProviderPath
+$app = Get-Item -LiteralPath (Join-Path $payload 'KesilaCodexMonitor.exe')
+$applicationVersion = $app.VersionInfo.ProductVersion.Split('+')[0]
+if (!$AppVersion) {
+    $project = Join-Path (Split-Path -Parent $PSScriptRoot) 'src/Kesila.Monitor/Kesila.Monitor.csproj'
+    $AppVersion = ([xml](Get-Content -LiteralPath $project -Raw)).Project.PropertyGroup.Version
+}
 $core, $prerelease = $AppVersion -split '-', 2
 if ($core.Split('.') | Where-Object { [decimal]$_ -gt 65535 }) {
     throw 'Windows executable version components must be between 0 and 65535.'
@@ -19,9 +26,6 @@ if ($prerelease -and ($prerelease.Split('.') | Where-Object { $_ -cmatch '^0[0-9
     throw 'Numeric prerelease identifiers cannot contain leading zeroes.'
 }
 $windowsVersion = "$core.0"
-$payload = (Resolve-Path -LiteralPath $PublishDirectory).ProviderPath
-$app = Get-Item -LiteralPath (Join-Path $payload 'KesilaCodexMonitor.exe')
-$applicationVersion = $app.VersionInfo.ProductVersion.Split('+')[0]
 if ($applicationVersion -cne $AppVersion) {
     throw "Published executable version '$applicationVersion' does not match '$AppVersion'."
 }

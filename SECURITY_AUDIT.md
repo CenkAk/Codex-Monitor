@@ -1,4 +1,14 @@
-# v0.9.0 release candidate security review
+# Release candidate security review
+
+## v1.0.0-rc.1 review
+
+Malformed escaped UTF-16 in a companion message could throw after JSON parsing as the application read a property name, notification method, or quota identifier. The parser now rejects invalid routing fields and skips invalid quota identifiers while continuing to handle valid messages. The Windows protocol suite reproduced the failure before the fix and passed after it. Provider lifecycle and signed-update checks passed with isolated fixtures.
+
+The online Windows restore used locked dependencies, direct and transitive auditing, and treated NU1900 through NU1905 as errors. It completed without a NuGet advisory warning. The bundled .NET runtime is 10.0.15 and Windows App SDK is 2.7.0, the current stable servicing versions listed during review. The SBOM records the runtime and NuGet components. [.NET 10 downloads](https://dotnet.microsoft.com/en-us/download/dotnet/10.0) · [Windows App SDK release channels](https://learn.microsoft.com/en-us/windows/apps/windows-app-sdk/release-channels)
+
+No critical issue surfaced in the reviewed paths. Setup can leave a partial backup if the copy fails before activation. Existing data and the current installation are retained. The diagnostic export can fail safely on malformed local JSON text. File and executable checks assume control of the Windows user account and its writable folders. A live production feed, production signing, and an independent audit remain open.
+
+## v0.9.0 review
 
 ## Scope and outcome
 
@@ -23,6 +33,6 @@ The Windows user account is the local trust boundary. The monitor runs per user,
 
 The approved online command `dotnet restore src/Kesila.Monitor --locked-mode --no-http-cache -p:NuGetAudit=true -p:NuGetAuditMode=all -m:1` restored all projects with zero NU19xx warnings. The resolved package inventory contains 19 NuGet libraries, including Deskband11Lib, WinUIEx, the Windows App SDK family, WebView2 SDK, Windows AI MachineLearning, and System.Numerics.Tensors. The release SBOM also identifies the self-contained .NET runtime and Satoshi Variable. Advisory results reflect the registry and database at the time of the check. Separately installed Codex and Windows components such as system SQLite require their own servicing. [.NET 10 runtime](https://dotnet.microsoft.com/en-us/download/dotnet/10.0) · [Windows App SDK servicing](https://learn.microsoft.com/en-us/windows/apps/windows-app-sdk/release-channels)
 
-The notice review compared package license and notice files with the release packaging. It identified distinct notices for WinUI, Windows App SDK ML, WebView2, Windows AI MachineLearning and System.Numerics.Tensors alongside the Windows App SDK and .NET notices. Deskband11Lib and WinUIEx already have bundled license files. The Satoshi Variable resource and its included license were verified against their pinned hashes. The font is embedded under the publisher’s application terms. The unbundled font file remains excluded from the repository. [Satoshi license](licenses/Satoshi-FFL.txt)
+The notice review compared package license and notice files with the release packaging. It identified distinct notices for WinUI, Windows App SDK ML, WebView2, Windows AI MachineLearning and System.Numerics.Tensors alongside the Windows App SDK and .NET notices. Deskband11Lib and WinUIEx already have bundled license files. The Satoshi Variable resource and its included license were verified against their pinned hashes. The current unpackaged Windows payload includes a standalone TTF for WinUI. Public distribution requires confirmation that this delivery complies with the font terms or a compliant packaging change. The font binary is excluded from source control. [Satoshi license](licenses/Satoshi-FFL.txt)
 
 Use the private reporting procedure in [SECURITY.md](SECURITY.md). The exact installed and verified scenarios are recorded in [COMPATIBILITY.md](COMPATIBILITY.md).

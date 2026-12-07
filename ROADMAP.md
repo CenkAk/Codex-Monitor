@@ -1,5 +1,11 @@
 # Roadmap
 
+## v1.0.0 readiness
+
+- Use `v1.0.0-rc.1` to verify the Windows package, live upgrade, and hosted clean build. Keep the application feature set stable while closing the [release gates](RELEASE_CHECKLIST.md).
+- Resolve Satoshi binary distribution terms, select the project license and trusted publisher signing path, validate a direct HTTPS update origin, then obtain approval for stable publication.
+- Keep Codex as the production provider. The documented Claude Code status line can report quota during an active session, which leaves standalone quota reporting unresolved. [Provider review](ARCHITECTURE.md#claude-code-feasibility)
+
 ## v0.9.0 release candidate
 
 - Keep the existing native feature set frozen. Review protocol, installer, storage lifecycle and dependency trust before v1.0.0.

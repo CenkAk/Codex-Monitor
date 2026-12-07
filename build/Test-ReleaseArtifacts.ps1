@@ -22,6 +22,13 @@ foreach ($line in Get-Content -LiteralPath (Join-Path $folder "$base.sha256")) {
     }
 }
 if ($seen.Count -ne $expected.Count) { throw 'The checksum file does not cover every required release artifact.' }
+if (!$SkipInstaller) {
+    $setup = Get-Item -LiteralPath (Join-Path $folder "$base-Setup.exe")
+    if ($setup.VersionInfo.ProductVersion.TrimEnd(' ') -cne $Version -or
+        $setup.VersionInfo.CompanyName.TrimEnd(' ') -cne 'Kesila Studio') {
+        throw 'Setup publisher or product version does not match the release.'
+    }
+}
 
 $sbom = Get-Content -LiteralPath (Join-Path $folder "$base.sbom.json") -Raw | ConvertFrom-Json
 if ($sbom.bomFormat -cne 'CycloneDX' -or $sbom.specVersion -cne '1.6' -or
@@ -40,9 +47,21 @@ try {
             throw 'Unexpected or duplicate Windows path in the portable ZIP.'
         }
     }
-    foreach ($file in 'KesilaCodexMonitor.exe', 'KesilaCodexMonitor.dll', 'licenses/Satoshi-FFL.txt',
+    foreach ($file in 'KesilaCodexMonitor.exe', 'KesilaCodexMonitor.dll', 'THIRD_PARTY_NOTICES.md',
         'licenses/dotnet-notices.txt', 'licenses/windows-app-sdk-notices.txt') {
         if (!$members.Contains("$base/$file")) { throw "Missing portable release file $file." }
     }
+    $satoshi = @{
+        'licenses/Satoshi-FFL.txt' = '145E7FE2429A3336BA215C070EF722000E01348A3E1BAAA127E871BB5012F554'
+        'Assets/Fonts/Satoshi-Variable.ttf' = '02AD131926AA46D282B6AF73AD2BCAECB0EC6EF3B830A2F08DCABEF44F1140FF'
+    }
+    foreach ($file in $satoshi.Keys) {
+        $entry = $zip.GetEntry("$base/$file")
+        if (!$entry -or $entry.Length -gt 2MB) { throw "Missing or oversized portable file $file." }
+        $stream = $entry.Open()
+        try {
+            if ((Get-FileHash -InputStream $stream).Hash -cne $satoshi[$file]) { throw "Portable file digest mismatch for $file." }
+        } finally { $stream.Dispose() }
+    }
 } finally { $zip.Dispose() }
-Write-Host "Verified $Version release checksums, CycloneDX inventory and portable ZIP paths."
+Write-Host "Verified $Version checksums, setup metadata, CycloneDX inventory, portable ZIP paths and Satoshi bytes."

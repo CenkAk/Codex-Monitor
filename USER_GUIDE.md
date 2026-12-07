@@ -1,5 +1,7 @@
 # Kesila Codex Monitor user guide
 
+The local candidate uses manual updates. Settings shows the installed version and the available update controls. Consult the distribution guide for checksums and the supported upgrade path. [Distribution guide](DISTRIBUTION.md)
+
 Kesila Codex Monitor by Kesila Studio is an independent Windows utility for live Codex quotas. The taskbar indicator shows the 5-hour and weekly balances. Click it or the Kesila notification-area icon to open the quota flyout. Press Escape or click away to close it.
 
 ## Get started

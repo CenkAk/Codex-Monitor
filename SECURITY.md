@@ -15,6 +15,6 @@ The v0.8.0 online advisory check returned no warnings for direct or transitive N
 
 ## Report a vulnerability
 
-The [v0.9.0 source security review](SECURITY_AUDIT.md) records the scope, changes and residual risks. It is an internal engineering review.
+The [source security review](SECURITY_AUDIT.md) records the scope, changes and residual risks for both candidates. It is an internal engineering review.
 
 Contact Kesila Studio privately using the contact channel through which you obtained the build. If a repository with private vulnerability reporting becomes available, use its Security tab. Include the affected version, Windows build, expected and observed behavior, and a minimal description using fictional data. A redacted diagnostic export can help reproduce the issue. Keep credentials, account identifiers, quota history and conversation data out of the report. Coordinate a disclosure timeline with the maintainer before publishing technical details.

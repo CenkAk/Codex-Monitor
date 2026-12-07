@@ -104,7 +104,7 @@ try {
             Copy-Item -LiteralPath $notice.FullName -Destination (Join-Path $notices "$id-$noticeFileName")
         }
     }
-    foreach ($document in 'USER_GUIDE.md', 'PRIVACY.md', 'SECURITY.md', 'DISTRIBUTION.md') {
+    foreach ($document in 'USER_GUIDE.md', 'PRIVACY.md', 'SECURITY.md', 'DISTRIBUTION.md', 'THIRD_PARTY_NOTICES.md') {
         Copy-Item -LiteralPath (Join-Path $root $document) -Destination $payload
     }
     foreach ($document in 'COMPATIBILITY.md', 'RELEASE_NOTES.md') {
@@ -116,7 +116,7 @@ try {
     @("Kesila Codex Monitor v$version for Windows 11 x64",
         'Keep the extracted files together. Launch KesilaCodexMonitor.exe from File Explorer.',
         'Settings > Updates shows the release channel and verification availability for this build.',
-        'Third-party terms are in licenses. Satoshi is included as a desktop application resource.') |
+        'See THIRD_PARTY_NOTICES.md and the licenses directory for third-party terms.') |
         Set-Content -LiteralPath (Join-Path $payload 'README.txt') -Encoding utf8
 
     $components = @($assets.libraries.GetEnumerator() | Where-Object { $_.Value.type -eq 'package' } |
