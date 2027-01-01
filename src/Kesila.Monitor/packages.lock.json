@@ -4,11 +4,11 @@
     "net10.0-windows10.0.26100": {
       "Deskband11Lib.WinUI": {
         "type": "Direct",
-        "requested": "[1.6.1, )",
-        "resolved": "1.6.1",
-        "contentHash": "C4uFTEtK4dkcFWpKpU6sMLCFnjFl3VhXW7v4tEvyIHRhYNjnCFjZKGvVHEjsNU+G/FY4jDMgdORWi9l+FTWeNA==",
+        "requested": "[1.6.2, )",
+        "resolved": "1.6.2",
+        "contentHash": "+1r+yko3y1bzJvPrpFIaJEWC/mk4RAmIodWcDFXEDR7Ki+3MMq3Tvbx8ftxAAhUBrnbuCEweSbvHDzJuke2Vbg==",
         "dependencies": {
-          "Deskband11Lib.Core": "1.6.1",
+          "Deskband11Lib.Core": "1.6.2",
           "Microsoft.Windows.SDK.BuildTools": "10.0.28000.1839",
           "Microsoft.WindowsAppSDK": "2.2.0"
         }
@@ -42,8 +42,8 @@
       },
       "Deskband11Lib.Core": {
         "type": "Transitive",
-        "resolved": "1.6.1",
-        "contentHash": "gElO6UJqUJzB8Bnj1a+T8TRfWzLT+d5K0QnFHY0M8GdjQrl4r48MUu8XgIO3kqIidVaodoCM7PVx4+jkGFcK9w==",
+        "resolved": "1.6.2",
+        "contentHash": "OKQ+wo69axdcTpwZLIC+H/OXawNeADlbW8OodV3t2kh2CHfMmU5pOK2YE5rbcpu6RwBXbCI54Hw/LKCZDBi1eQ==",
         "dependencies": {
           "Microsoft.Windows.SDK.BuildTools": "10.0.28000.1839"
         }
