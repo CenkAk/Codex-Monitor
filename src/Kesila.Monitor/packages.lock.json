@@ -33,9 +33,9 @@
       },
       "WinUIEx": {
         "type": "Direct",
-        "requested": "[2.9.1, )",
-        "resolved": "2.9.1",
-        "contentHash": "CSngX1WNOOSOzbQ8zQZmlWLAVguEpyIMU4lZh2IUgNmO4Zb3aJsRDXVpVUhRuje9NAvjzMh8xLBC/9tOLxUj8Q==",
+        "requested": "[2.10.0, )",
+        "resolved": "2.10.0",
+        "contentHash": "lwtocEe1FIT+2f3HXaOrJq5GIQ2eXwdprv5tHJ/zsTy1L0LIiP63+icrPnVs85nj/FBhXAiwD3VWM4+BjLpVNw==",
         "dependencies": {
           "Microsoft.WindowsAppSDK.WinUI": "1.8.250906003"
         }
